@@ -120,6 +120,10 @@ export default function GamePage() {
     return Math.max(0, Math.min(100, (timeLeftMs() / totalMs) * 100));
   });
 
+  const timeLeftText = createMemo(() => {
+    return `${(timeLeftMs() / 1000).toFixed(1)}초`;
+  });
+
   const shownHistory = createMemo<RoundHistoryEntry[]>(() => {
     const ended = summary();
     if (ended) {
@@ -445,7 +449,12 @@ export default function GamePage() {
 
         {roundPane() && !summary() && (
           <section class="space-y-4 rounded-xl border border-slate-300 bg-white p-4">
-            <h2 class="text-2xl">문제</h2>
+            <div class="flex items-center justify-between gap-3">
+              <h2 class="text-2xl">문제</h2>
+              <p class="min-w-[5.5rem] text-right text-lg tabular-nums text-slate-700">
+                {timeLeftText()}
+              </p>
+            </div>
 
             <div class="h-3 overflow-hidden rounded-full bg-slate-200">
               <div
