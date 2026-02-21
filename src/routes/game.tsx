@@ -351,10 +351,13 @@ export default function GamePage() {
       return;
     }
 
+    const currentAnswer = answer();
+    setAnswer("");
+
     send({
       type: "answer.submit",
       payload: {
-        text: answer(),
+        text: currentAnswer,
         clientRoundId: currentRound.roundId,
       },
     });
