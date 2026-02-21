@@ -468,18 +468,18 @@ export default function GamePage() {
 
             <div class="grid gap-2">
               {roundPane()?.revealed.hint1 && (
-                <p class="rounded-lg border border-orange-200 bg-orange-50 px-3 py-2">
-                  힌트 1: {roundPane()?.revealed.hint1}
+                <p class="reveal-up rounded-lg border border-orange-200 bg-orange-50 px-3 py-2 text-center">
+                  {roundPane()?.revealed.hint1}
                 </p>
               )}
               {roundPane()?.revealed.hint2 && (
-                <p class="rounded-lg border border-orange-200 bg-orange-50 px-3 py-2">
-                  힌트 2: {roundPane()?.revealed.hint2}
+                <p class="reveal-up rounded-lg border border-orange-200 bg-orange-50 px-3 py-2 text-center">
+                  {roundPane()?.revealed.hint2}
                 </p>
               )}
               {roundEnd() && (
-                <p class="rounded-lg border border-slate-300 bg-slate-100 px-3 py-2">
-                  의미: {roundEnd()?.meaning}
+                <p class="reveal-up rounded-lg border border-slate-300 bg-slate-100 px-3 py-2 text-center">
+                  {roundEnd()?.meaning}
                 </p>
               )}
             </div>

@@ -71,6 +71,22 @@ select {
   padding: 1.25rem;
 }
 
+@keyframes revealUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.reveal-up {
+  animation: revealUp 280ms ease-out both;
+}
+
 @media (min-width: 768px) {
   .page-shell {
     padding: 2rem;
