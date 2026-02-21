@@ -445,7 +445,7 @@ export default function GamePage() {
         {error() && <p class="rounded-lg bg-red-100 px-3 py-2 text-red-700">{error()}</p>}
 
         {roundPane() && !summary() && (
-          <section class="space-y-4 rounded-xl border border-slate-300 bg-white p-4">
+          <section class="flex min-h-[34rem] flex-col gap-4 rounded-xl border border-slate-300 bg-white p-4">
             <div class="flex items-center justify-between gap-3">
               <h2 class="text-2xl">{roundTitleText()}</h2>
               <p class="min-w-[5.5rem] text-right text-lg tabular-nums text-slate-700">
@@ -466,7 +466,7 @@ export default function GamePage() {
               {displayPrompt()}
             </p>
 
-            <div class="grid gap-2">
+            <div class="grid min-h-[8.25rem] content-start gap-2">
               {roundPane()?.revealed.hint1 && (
                 <p class="reveal-up rounded-lg border border-orange-200 bg-orange-50 px-3 py-2 text-center">
                   {roundPane()?.revealed.hint1}
@@ -484,7 +484,7 @@ export default function GamePage() {
               )}
             </div>
 
-            <form class="flex flex-col gap-3 md:flex-row" onSubmit={submitAnswer}>
+            <form class="mt-auto flex flex-col gap-3 md:flex-row" onSubmit={submitAnswer}>
               <input
                 class="w-full rounded-lg border border-slate-300 px-3 py-2 text-lg"
                 onInput={(event) => setAnswer(event.currentTarget.value)}
