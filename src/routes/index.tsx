@@ -58,8 +58,8 @@ export default function HomePage() {
     <main class="page-shell">
       <section class="panel">
         <header class="space-y-2">
-          <p class="text-sm font-bold uppercase text-accent">WOONHEE</p>
-          <h1 class="text-4xl text-ink md:text-5xl">운희 퀴즈</h1>
+          <p class="text-sm font-semibold text-orange-700">운희韻戱</p>
+          <h1 class="text-4xl text-ink md:text-5xl">운희韻戱</h1>
           <p class="max-w-2xl text-sm text-slate-700 md:text-base">
             초성퀴즈와 운자퀴즈를 한 번에 즐기는 서버 동기화 게임입니다. 옵션을 선택하면 즉시 새
             세션이 시작됩니다.

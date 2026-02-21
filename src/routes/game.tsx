@@ -413,7 +413,7 @@ export default function GamePage() {
       <section class="panel relative space-y-5">
         <header class="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <p class="text-sm uppercase text-orange-700">WOONHEE GAME</p>
+            <p class="text-sm font-semibold text-orange-700">운희韻戱</p>
             <h1 class="text-3xl md:text-4xl">실시간 퀴즈 플레이</h1>
           </div>
           <div class="flex items-center gap-2 text-sm">
