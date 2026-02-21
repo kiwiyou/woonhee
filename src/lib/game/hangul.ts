@@ -2,7 +2,6 @@ import { CHOSEONGS, createSeededRng, pickRandom } from "./random";
 
 const HANGUL_BASE = 0xac00;
 const HANGUL_LAST = 0xd7a3;
-const CHOSEONG_COUNT = 19;
 const JUNGSEONG_COUNT = 21;
 const JONGSEONG_COUNT = 28;
 
@@ -23,18 +22,35 @@ export const extractChoseong = (text: string): string => {
 
 export const createFakeChoseong = (keyword: string, seed: string): string => {
   const rng = createSeededRng(seed);
-  const original = extractChoseong(keyword);
-
-  return [...original]
+  return [...keyword]
     .map((char) => {
-      const index = CHOSEONGS.findIndex((it) => it === char);
-      if (index < 0) {
+      const code = char.charCodeAt(0);
+      if (code < HANGUL_BASE || code > HANGUL_LAST) {
         return char;
       }
 
-      const candidates = CHOSEONGS.filter((it) => it !== char);
-      const selected = candidates[Math.floor(rng() * candidates.length)];
-      return selected ?? char;
+      const syllableIndex = code - HANGUL_BASE;
+      const choseongIndex = Math.floor(syllableIndex / (JUNGSEONG_COUNT * JONGSEONG_COUNT));
+      const jungseongIndex = Math.floor(
+        (syllableIndex % (JUNGSEONG_COUNT * JONGSEONG_COUNT)) / JONGSEONG_COUNT,
+      );
+      const jongseongIndex = syllableIndex % JONGSEONG_COUNT;
+
+      const candidates = CHOSEONGS.map((_, index) => index).filter(
+        (index) => index !== choseongIndex,
+      );
+      const selectedIndex = candidates[Math.floor(rng() * candidates.length)];
+      if (selectedIndex === undefined) {
+        return char;
+      }
+
+      const mixedCode =
+        HANGUL_BASE +
+        selectedIndex * JUNGSEONG_COUNT * JONGSEONG_COUNT +
+        jungseongIndex * JONGSEONG_COUNT +
+        jongseongIndex;
+
+      return String.fromCharCode(mixedCode);
     })
     .join("");
 };
