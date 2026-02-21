@@ -1,16 +1,36 @@
-# woonhee
+# 운희韻戱 (woonhee)
 
-서버 권한형(WebSocket) 초성/운자 퀴즈 게임입니다.
+서버 권한형(WebSocket) 실시간 한국어 단어 퀴즈 게임입니다.
+
+## 핵심 기능
+
+- 모드 2종
+  - `초성퀴즈`: 정답을 초성으로만 표시
+  - `운자퀴즈`: 음절은 유지하고 초성만 섞어서 표시 (예: `별다방` -> `결사장`)
+- 문제/힌트 데이터는 모드 간 공용
+- 힌트는 문항별 0..N개 저장 가능, 라운드 시작 시 최대 2개 샘플링
+- 라운드 진행
+  - 프롬프트 영역에 라운드 시작 안내 표시 후 실제 라운드 시작
+  - 시간은 상단 타임바와 텍스트(`10.0초`)로 표시
+  - 힌트 공개 시점: 25%, 50%, 75%(부분 글자 공개)
+- 라운드 종료 시 별도 화면 전환 없이 프롬프트에 정답/결과를 표시
+- 게임 종료 시 총점과 라운드 히스토리 제공, 같은 옵션으로 재시작 가능
 
 ## 기술 스택
 
 - SolidStart + TypeScript
-- TailwindCSS
+- Tailwind CSS
 - SQLite (`better-sqlite3`)
 - WebSocket (`ws`)
+- Zod v4
 - Biome + Oxlint
 
-## 실행
+## 요구 사항
+
+- Node.js `>= 20`
+- pnpm
+
+## 빠른 시작
 
 1. 의존성 설치
 
@@ -18,7 +38,7 @@
 pnpm install
 ```
 
-2. 퀴즈 DB 시드
+2. DB 시드 입력
 
 ```bash
 pnpm db:seed
@@ -33,14 +53,27 @@ pnpm dev
 - 웹 앱: `http://localhost:3000`
 - WS 서버: `ws://localhost:3001/ws`
 
-## 주요 스크립트
+## 스크립트
 
 ```bash
-pnpm lint
+pnpm dev         # app + ws 개발 서버
+pnpm build       # 프로덕션 빌드
+pnpm start       # app + ws 실행
+pnpm db:seed     # SQLite 시드
+pnpm lint        # biome + oxlint
+pnpm lint:biome
+pnpm lint:oxlint
+pnpm format
 pnpm test
-pnpm build
-pnpm start
 ```
+
+## 환경 변수
+
+- `VITE_WS_URL`: 웹 클라이언트가 접속할 WS URL (기본: 현재 호스트 기준 `:3001/ws`)
+- `WOONHEE_WS_HOST`: WS 서버 바인딩 호스트 (기본: `0.0.0.0`)
+- `WOONHEE_WS_PORT`: WS 서버 포트 (기본: `3001`)
+- `WOONHEE_WS_PATH`: WS 경로 (기본: `/ws`)
+- `WOONHEE_DB_PATH`: SQLite DB 파일 경로 (기본: `data/woonhee.db`)
 
 ## 프로토콜 개요
 
@@ -56,6 +89,4 @@ pnpm start
 ## 데이터 모델
 
 - `quiz_items`: 정답 키워드 + 의미
-- `quiz_hints`: 키워드별 힌트(0..N)
-
-라운드 시작 시 힌트 최대 2개를 샘플링하고, 25%/50%/75% 타이밍에 힌트를 공개합니다.
+- `quiz_hints`: 문항별 힌트 텍스트(0..N)
