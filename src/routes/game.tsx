@@ -136,13 +136,15 @@ export default function GamePage() {
   const roundTitleText = createMemo(() => {
     const currentSession = session();
     const currentRoundNumber = currentSession?.currentRound ?? roundPane()?.roundNumber ?? 0;
-    const modeText = currentSession?.options.mode === "choseong" ? "초성퀴즈" : "운자퀴즈";
-
     if (currentRoundNumber < 1) {
-      return modeText;
+      return "라운드";
     }
 
-    return `${modeText} ${currentRoundNumber}라운드`;
+    if (currentSession?.options.rounds.type === "finite") {
+      return `라운드 ${currentRoundNumber}/${currentSession.options.rounds.count}`;
+    }
+
+    return `라운드 ${currentRoundNumber}`;
   });
 
   const isRoundStarting = createMemo(() => {
