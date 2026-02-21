@@ -96,7 +96,7 @@ export default function HomePage() {
                 }}
                 type="button"
               >
-                운자(라임)퀴즈
+                운자퀴즈
               </button>
             </div>
           </fieldset>
