@@ -97,13 +97,31 @@ export default function GamePage() {
   let shouldAutoStart = false;
   let noticeTimer: ReturnType<typeof setTimeout> | undefined;
 
-  const secondsLeft = createMemo(() => {
+  const timeLeftMs = createMemo(() => {
     const currentRound = round();
     if (!currentRound) {
       return 0;
     }
 
-    return Math.max(0, Math.ceil((currentRound.endsAt - clock()) / 1000));
+    return Math.max(0, currentRound.endsAt - clock());
+  });
+
+  const timeLeftText = createMemo(() => {
+    return `${(timeLeftMs() / 1000).toFixed(1)}초`;
+  });
+
+  const timeProgressPercent = createMemo(() => {
+    const currentRound = round();
+    if (!currentRound) {
+      return 0;
+    }
+
+    const totalMs = currentRound.endsAt - currentRound.startedAt;
+    if (totalMs <= 0) {
+      return 0;
+    }
+
+    return Math.max(0, Math.min(100, (timeLeftMs() / totalMs) * 100));
   });
 
   const shownHistory = createMemo<RoundHistoryEntry[]>(() => {
@@ -383,11 +401,16 @@ export default function GamePage() {
 
         {round() && (
           <section class="space-y-4 rounded-xl border border-slate-300 bg-white p-4">
-            <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center justify-between gap-3">
               <h2 class="text-2xl">문제</h2>
-              <p class="rounded-lg bg-slate-900 px-3 py-1 text-xl text-white">
-                남은 시간 {secondsLeft()}초
-              </p>
+              <p class="min-w-[5.5rem] text-right text-xl text-slate-900">{timeLeftText()}</p>
+            </div>
+
+            <div class="h-3 overflow-hidden rounded-full bg-slate-200">
+              <div
+                class="h-full rounded-full bg-gradient-to-r from-emerald-500 via-lime-500 to-amber-400 transition-[width] duration-200 ease-linear"
+                style={{ width: `${timeProgressPercent()}%` }}
+              />
             </div>
 
             <p class="rounded-xl bg-amber-50 px-4 py-5 text-center font-mono text-4xl tracking-[0.25em] md:text-5xl">
