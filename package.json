@@ -5,8 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "concurrently -n app,ws \"vinxi dev\" \"tsx watch scripts/ws-server.ts\"",
-    "build": "vinxi build && tsc -p tsconfig.ws.json",
-    "start": "concurrently -n app,ws \"vinxi start\" \"node dist-ws/ws-server.js\"",
+    "build": "vinxi build",
+    "start": "concurrently -n app,ws \"vinxi start\" \"tsx scripts/ws-server.ts\"",
     "db:seed": "tsx scripts/seed.ts",
     "lint": "npm run lint:biome && npm run lint:oxlint",
     "lint:biome": "biome check .",
@@ -14,6 +14,7 @@
     "format": "biome format --write .",
     "test": "vitest run"
   },
+  "packageManager": "pnpm@10.29.3",
   "dependencies": {
     "@solidjs/meta": "^0.29.4",
     "@solidjs/router": "^0.14.10",
