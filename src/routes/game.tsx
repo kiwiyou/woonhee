@@ -472,9 +472,8 @@ export default function GamePage() {
               <table class="min-w-full border-collapse text-sm">
                 <thead>
                   <tr class="bg-orange-200">
-                    <th class="border border-orange-300 px-2 py-1">R</th>
+                    <th class="border border-orange-300 px-2 py-1">라운드</th>
                     <th class="border border-orange-300 px-2 py-1">문제</th>
-                    <th class="border border-orange-300 px-2 py-1">내 답</th>
                     <th class="border border-orange-300 px-2 py-1">정답</th>
                     <th class="border border-orange-300 px-2 py-1">결과</th>
                   </tr>
@@ -486,9 +485,6 @@ export default function GamePage() {
                         {entry.roundNumber}
                       </td>
                       <td class="border border-orange-200 px-2 py-1">{entry.displayedPrompt}</td>
-                      <td class="border border-orange-200 px-2 py-1">
-                        {entry.playerAnswer || "(없음)"}
-                      </td>
                       <td class="border border-orange-200 px-2 py-1">{entry.correctAnswer}</td>
                       <td class="border border-orange-200 px-2 py-1">
                         {entry.isCorrect ? "정답" : "오답"}
