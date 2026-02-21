@@ -58,6 +58,25 @@ const buildWsUrl = (): string => {
   return `${protocol}://${window.location.hostname}:3001/ws`;
 };
 
+const mergePromptWithPartialReveal = (prompt: string, partial?: string): string => {
+  if (!partial) {
+    return prompt;
+  }
+
+  const promptChars = [...prompt];
+  const partialChars = [...partial];
+  const limit = Math.min(promptChars.length, partialChars.length);
+
+  for (let i = 0; i < limit; i += 1) {
+    const revealChar = partialChars[i];
+    if (revealChar && revealChar !== "◯" && revealChar.trim().length > 0) {
+      promptChars[i] = revealChar;
+    }
+  }
+
+  return promptChars.join("");
+};
+
 export default function GamePage() {
   const navigate = useNavigate();
 
@@ -94,6 +113,15 @@ export default function GamePage() {
     }
 
     return session()?.history ?? [];
+  });
+
+  const displayPrompt = createMemo(() => {
+    const currentRound = round();
+    if (!currentRound) {
+      return "";
+    }
+
+    return mergePromptWithPartialReveal(currentRound.prompt, currentRound.revealed.partial);
   });
 
   const send = (message: WsClientMessage): void => {
@@ -363,7 +391,7 @@ export default function GamePage() {
             </div>
 
             <p class="rounded-xl bg-amber-50 px-4 py-5 text-center font-mono text-4xl tracking-[0.25em] md:text-5xl">
-              {round()?.prompt}
+              {displayPrompt()}
             </p>
 
             <div class="grid gap-2">
@@ -375,11 +403,6 @@ export default function GamePage() {
               {round()?.revealed.hint2 && (
                 <p class="rounded-lg border border-orange-200 bg-orange-50 px-3 py-2">
                   힌트 2: {round()?.revealed.hint2}
-                </p>
-              )}
-              {round()?.revealed.partial && (
-                <p class="rounded-lg border border-green-300 bg-green-50 px-3 py-2">
-                  글자 힌트: {round()?.revealed.partial}
                 </p>
               )}
             </div>
