@@ -380,7 +380,7 @@ export default function GamePage() {
 
     const timer = setInterval(() => {
       setClock(Date.now());
-    }, 200);
+    }, 50);
 
     onCleanup(() => {
       clearInterval(timer);
