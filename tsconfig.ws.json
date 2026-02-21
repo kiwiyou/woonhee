@@ -1,0 +1,13 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "outDir": "dist-ws",
+    "declaration": false,
+    "sourceMap": false,
+    "types": ["node"],
+    "jsx": "preserve"
+  },
+  "include": ["scripts/ws-server.ts", "src/lib/**/*.ts"]
+}

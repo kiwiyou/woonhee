@@ -1,0 +1,8 @@
+node_modules
+.output
+.vinxi
+coverage
+dist-ws
+.DS_Store
+*.log
+data/woonhee.db

@@ -1,0 +1,44 @@
+{
+  "name": "woonhee",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "concurrently -n app,ws \"vinxi dev\" \"tsx watch scripts/ws-server.ts\"",
+    "build": "vinxi build && tsc -p tsconfig.ws.json",
+    "start": "concurrently -n app,ws \"vinxi start\" \"node dist-ws/ws-server.js\"",
+    "db:seed": "tsx scripts/seed.ts",
+    "lint": "npm run lint:biome && npm run lint:oxlint",
+    "lint:biome": "biome check .",
+    "lint:oxlint": "oxlint -c .oxlintrc.json .",
+    "format": "biome format --write .",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@solidjs/meta": "^0.29.4",
+    "@solidjs/router": "^0.14.10",
+    "@solidjs/start": "^1.1.4",
+    "better-sqlite3": "^11.8.1",
+    "solid-js": "^1.9.7",
+    "ws": "^8.18.0",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^1.9.4",
+    "@types/better-sqlite3": "^7.6.11",
+    "@types/node": "^22.13.10",
+    "@types/ws": "^8.5.14",
+    "autoprefixer": "^10.4.20",
+    "concurrently": "^9.1.2",
+    "oxlint": "^0.15.6",
+    "postcss": "^8.5.3",
+    "tailwindcss": "^3.4.17",
+    "tsx": "^4.19.3",
+    "typescript": "^5.7.3",
+    "vinxi": "^0.5.12",
+    "vitest": "^3.0.8"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
