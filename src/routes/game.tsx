@@ -461,7 +461,7 @@ export default function GamePage() {
             </div>
 
             <p
-              class={`rounded-xl border px-4 py-5 text-center text-4xl tracking-[0.25em] md:text-5xl ${promptPaneToneClass()}`}
+              class={`rounded-xl border px-4 py-5 text-center text-4xl md:text-5xl ${promptPaneToneClass()}`}
             >
               {displayPrompt()}
             </p>

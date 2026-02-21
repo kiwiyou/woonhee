@@ -11,7 +11,7 @@ export default function HomePage() {
   const [mode, setMode] = createSignal<GameMode | "">("");
   const [roundType, setRoundType] = createSignal<"finite" | "infinite">("finite");
   const [finiteRounds, setFiniteRounds] = createSignal(5);
-  const [roundTimeSec, setRoundTimeSec] = createSignal(40);
+  const [roundTimeSec, setRoundTimeSec] = createSignal(30);
 
   const canStart = createMemo(() => {
     if (!mode()) {
