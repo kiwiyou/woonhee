@@ -6,7 +6,7 @@ export default createHandler(() => (
     document={({ assets, children, scripts }) => (
       <html lang="ko">
         <head>
-          <meta charSet="utf-8" />
+          <meta charset="utf-8" />
           <meta content="width=device-width, initial-scale=1" name="viewport" />
           {assets}
         </head>
