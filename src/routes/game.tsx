@@ -133,6 +133,18 @@ export default function GamePage() {
     return session()?.history ?? [];
   });
 
+  const roundTitleText = createMemo(() => {
+    const currentSession = session();
+    const currentRoundNumber = currentSession?.currentRound ?? roundPane()?.roundNumber ?? 0;
+    const modeText = currentSession?.options.mode === "choseong" ? "초성퀴즈" : "운자퀴즈";
+
+    if (currentRoundNumber < 1) {
+      return modeText;
+    }
+
+    return `${modeText} ${currentRoundNumber}라운드`;
+  });
+
   const isRoundStarting = createMemo(() => {
     const currentRound = round();
     if (!currentRound) {
@@ -427,33 +439,10 @@ export default function GamePage() {
 
         {error() && <p class="rounded-lg bg-red-100 px-3 py-2 text-red-700">{error()}</p>}
 
-        {session() && (
-          <div class="grid gap-3 rounded-xl border border-slate-200 bg-white p-4 md:grid-cols-4">
-            <div>
-              <p class="text-xs text-slate-500">모드</p>
-              <p class="text-lg">
-                {session()?.options.mode === "choseong" ? "초성퀴즈" : "운자퀴즈"}
-              </p>
-            </div>
-            <div>
-              <p class="text-xs text-slate-500">현재 라운드</p>
-              <p class="text-lg">{session()?.currentRound}</p>
-            </div>
-            <div>
-              <p class="text-xs text-slate-500">정답</p>
-              <p class="text-lg">{session()?.correctCount}</p>
-            </div>
-            <div>
-              <p class="text-xs text-slate-500">총 진행</p>
-              <p class="text-lg">{session()?.totalPlayed}</p>
-            </div>
-          </div>
-        )}
-
         {roundPane() && !summary() && (
           <section class="space-y-4 rounded-xl border border-slate-300 bg-white p-4">
             <div class="flex items-center justify-between gap-3">
-              <h2 class="text-2xl">문제</h2>
+              <h2 class="text-2xl">{roundTitleText()}</h2>
               <p class="min-w-[5.5rem] text-right text-lg tabular-nums text-slate-700">
                 {timeLeftText()}
               </p>
