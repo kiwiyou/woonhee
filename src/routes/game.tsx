@@ -378,12 +378,15 @@ export default function GamePage() {
 
     connect();
 
-    const timer = setInterval(() => {
+    let frameId = 0;
+    const tick = () => {
       setClock(Date.now());
-    }, 50);
+      frameId = requestAnimationFrame(tick);
+    };
+    frameId = requestAnimationFrame(tick);
 
     onCleanup(() => {
-      clearInterval(timer);
+      cancelAnimationFrame(frameId);
       ws?.close();
     });
   });
