@@ -39,7 +39,7 @@ const seedFromString = (input: string): number => {
   return normalizeSeed(hash);
 };
 
-export const createSeededRng = (seed: string): () => number => {
+export const createSeededRng = (seed: string): (() => number) => {
   let state = seedFromString(seed);
   return (): number => {
     state = (state * LCG_MULTIPLIER) % HASH_MODULUS;

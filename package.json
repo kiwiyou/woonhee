@@ -8,9 +8,9 @@
     "build": "vinxi build",
     "start": "concurrently -n app,ws \"vinxi start\" \"tsx scripts/ws-server.ts\"",
     "db:seed": "tsx scripts/seed.ts",
-    "lint": "npm run lint:biome && npm run lint:oxlint",
-    "lint:biome": "biome check .",
+    "lint": "pnpm lint:oxlint",
     "lint:oxlint": "oxlint -c .oxlintrc.json .",
+    "format:check": "biome format .",
     "format": "biome format --write .",
     "test": "vitest run"
   },

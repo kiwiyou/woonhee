@@ -9,18 +9,18 @@ interface DocumentProps {
 }
 
 const renderDocument = ({ assets, children, scripts }: DocumentProps): JSX.Element => (
-    <html lang="ko">
-      <head>
-        <meta charset="utf-8" />
-        <meta content="width=device-width, initial-scale=1" name="viewport" />
-        {assets}
-      </head>
-      <body>
-        <div id="app">{children}</div>
-        {scripts}
-      </body>
-    </html>
-  );
+  <html lang="ko">
+    <head>
+      <meta charset="utf-8" />
+      <meta content="width=device-width, initial-scale=1" name="viewport" />
+      {assets}
+    </head>
+    <body>
+      <div id="app">{children}</div>
+      {scripts}
+    </body>
+  </html>
+);
 
 const renderServer = (): JSX.Element => <StartServer document={renderDocument} />;
 

@@ -87,7 +87,7 @@ export const extractChoseong = (text: string): string => {
   const resultChars: string[] = [];
   for (const char of text) {
     const decomposed = decomposeSyllable(char);
-    resultChars.push(decomposed ? CHOSEONGS[decomposed.choseongIndex] ?? char : char);
+    resultChars.push(decomposed ? (CHOSEONGS[decomposed.choseongIndex] ?? char) : char);
   }
   return resultChars.join("");
 };
@@ -108,6 +108,8 @@ export const createPartialReveal = (keyword: string, seed: string): string => {
   const revealCount = Math.max(ONE, Math.ceil(revealableIndexes.length / THREE));
   const chosenIndexes = new Set<number>(pickRandom(revealableIndexes, rng, revealCount));
   return chars
-    .map((char, index) => (isRevealableCharacter(char) && !chosenIndexes.has(index) ? MASK_CHAR : char))
+    .map((char, index) =>
+      isRevealableCharacter(char) && !chosenIndexes.has(index) ? MASK_CHAR : char,
+    )
     .join("");
 };

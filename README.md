@@ -60,8 +60,8 @@ pnpm dev         # app + ws 개발 서버
 pnpm build       # 프로덕션 빌드
 pnpm start       # app + ws 실행
 pnpm db:seed     # SQLite 시드
-pnpm lint        # biome + oxlint
-pnpm lint:biome
+pnpm format:check # biome 포맷 검사
+pnpm lint        # oxlint
 pnpm lint:oxlint
 pnpm format
 pnpm test

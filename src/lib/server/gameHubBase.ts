@@ -87,7 +87,11 @@ export abstract class GameHubBase {
   };
 
   protected attachSocket(session: SessionRuntime, socket: WebSocket): void {
-    if (session.socket && session.socket !== socket && session.socket.readyState === WS_READY_STATE_OPEN) {
+    if (
+      session.socket &&
+      session.socket !== socket &&
+      session.socket.readyState === WS_READY_STATE_OPEN
+    ) {
       this.emit(session, {
         payload: {
           code: "SESSION_REPLACED",

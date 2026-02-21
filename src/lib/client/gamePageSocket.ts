@@ -10,12 +10,7 @@ import type {
   WsServerMessage,
 } from "./gamePageTypes";
 import { type Setter, onCleanup } from "solid-js";
-import {
-  buildWsUrl,
-  parseStoredOptions,
-  sessionTokenKey,
-  updateRoundStage,
-} from "./gamePageState";
+import { buildWsUrl, parseStoredOptions, sessionTokenKey, updateRoundStage } from "./gamePageState";
 
 interface ServerHandlerContext {
   refs: RuntimeRefs;
@@ -56,7 +51,7 @@ export const createRuntimeRefs = (): RuntimeRefs => ({
 });
 
 export const createServerHandlers = (context: ServerHandlerContext): ServerHandlers => ({
-  "error": (message): void => {
+  error: (message): void => {
     context.signals.setError(message.payload.message);
   },
   "game.ended": (message): void => {

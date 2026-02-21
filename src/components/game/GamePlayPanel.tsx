@@ -18,7 +18,9 @@ export const GamePlayPanel = (props: GamePlayPanelProps): JSX.Element => (
   <section class="flex min-h-[34rem] flex-col gap-4 rounded-xl border border-slate-300 bg-white p-4">
     <div class="flex items-center justify-between gap-3">
       <h2 class="text-2xl">{props.roundTitleText}</h2>
-      <p class="min-w-[5.5rem] text-right text-lg tabular-nums text-slate-700">{props.timeLeftText}</p>
+      <p class="min-w-[5.5rem] text-right text-lg tabular-nums text-slate-700">
+        {props.timeLeftText}
+      </p>
     </div>
 
     <div class="h-3 overflow-hidden rounded-full bg-slate-200">
@@ -28,7 +30,9 @@ export const GamePlayPanel = (props: GamePlayPanelProps): JSX.Element => (
       />
     </div>
 
-    <p class={`rounded-xl border px-4 py-5 text-center text-4xl md:text-5xl ${props.promptPaneToneClass}`}>
+    <p
+      class={`rounded-xl border px-4 py-5 text-center text-4xl md:text-5xl ${props.promptPaneToneClass}`}
+    >
       {props.displayPrompt}
     </p>
 

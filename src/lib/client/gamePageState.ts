@@ -1,14 +1,6 @@
 import { type Accessor, createMemo, createSignal } from "solid-js";
-import type {
-  GameOptions,
-  RoundHistoryEntry,
-  RoundPublicState,
-} from "../types";
-import type {
-  GameSignals,
-  RoundViewState,
-  TimerState,
-} from "./gamePageTypes";
+import type { GameOptions, RoundHistoryEntry, RoundPublicState } from "../types";
+import type { GameSignals, RoundViewState, TimerState } from "./gamePageTypes";
 
 const MIN_ROUND_TIME_SEC = 5;
 export const sessionOptionsKey = "woonhee-options";
@@ -39,7 +31,11 @@ const isValidStoredOptions = (value: unknown): value is GameOptions => {
   }
 
   const options = value as Record<string, unknown>;
-  return isValidMode(options.mode) && hasValidRounds(options.rounds) && isValidRoundTime(options.roundTimeSec);
+  return (
+    isValidMode(options.mode) &&
+    hasValidRounds(options.rounds) &&
+    isValidRoundTime(options.roundTimeSec)
+  );
 };
 
 export const parseStoredOptions = (): GameOptions | null => {
@@ -162,7 +158,8 @@ export const createRoundViewState = (signals: GameSignals): RoundViewState => {
 
   const roundTitleText = createMemo(() => {
     const currentSession = signals.session();
-    const currentRoundNumber = currentSession?.currentRound ?? signals.roundPane()?.roundNumber ?? 0;
+    const currentRoundNumber =
+      currentSession?.currentRound ?? signals.roundPane()?.roundNumber ?? 0;
     if (currentRoundNumber < 1) {
       return "라운드";
     }
@@ -185,7 +182,9 @@ export const createRoundViewState = (signals: GameSignals): RoundViewState => {
     }
 
     const ended = signals.roundEnd();
-    return ended ? ended.correctAnswer : mergePromptWithPartialReveal(paneRound.prompt, paneRound.revealed.partial);
+    return ended
+      ? ended.correctAnswer
+      : mergePromptWithPartialReveal(paneRound.prompt, paneRound.revealed.partial);
   });
 
   const promptPaneToneClass = createMemo(() => {

@@ -141,11 +141,7 @@ export abstract class GameHubRound extends GameHubBaseModule.GameHubBase {
     });
   }
 
-  private sampleRoundHints(
-    session: SessionRuntime,
-    itemId: number,
-    roundNumber: number,
-  ): string[] {
+  private sampleRoundHints(session: SessionRuntime, itemId: number, roundNumber: number): string[] {
     const allHints = getHintsByItemId(this.db, itemId);
     const rngSeed = `${session.id}:${roundNumber}:${Date.now()}`;
     const rng = createSeededRng(rngSeed);
@@ -272,7 +268,12 @@ export abstract class GameHubRound extends GameHubBaseModule.GameHubBase {
 
   private revealStage(input: RevealStageInput): void {
     const { round } = input.session;
-    if (!round || round.roundId !== input.roundId || round.resolved || input.session.status !== "in_round") {
+    if (
+      !round ||
+      round.roundId !== input.roundId ||
+      round.resolved ||
+      input.session.status !== "in_round"
+    ) {
       return;
     }
 

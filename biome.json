@@ -7,13 +7,7 @@
     "lineWidth": 100
   },
   "linter": {
-    "enabled": true,
-    "rules": {
-      "recommended": true,
-      "suspicious": {
-        "noExplicitAny": "off"
-      }
-    }
+    "enabled": false
   },
   "files": {
     "ignore": ["data/woonhee.db", "dist-ws", "node_modules", ".output", ".vinxi"]

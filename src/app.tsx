@@ -9,11 +9,11 @@ interface RouterRootProps {
 }
 
 const AppRoot = (props: RouterRootProps): JSX.Element => (
-    <MetaProvider>
-      <Title>woonhee</Title>
-      <Suspense>{props.children}</Suspense>
-    </MetaProvider>
-  );
+  <MetaProvider>
+    <Title>woonhee</Title>
+    <Suspense>{props.children}</Suspense>
+  </MetaProvider>
+);
 
 export default function App(): JSX.Element {
   return (

@@ -1,8 +1,4 @@
-import type {
-  GamePageController,
-  Navigate,
-  WsClientMessage,
-} from "./gamePageTypes";
+import type { GamePageController, Navigate, WsClientMessage } from "./gamePageTypes";
 import {
   createActionHandlers,
   createRuntimeRefs,

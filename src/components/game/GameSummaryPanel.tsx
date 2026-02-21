@@ -33,7 +33,9 @@ export const GameSummaryPanel = (props: GameSummaryPanelProps): JSX.Element => (
               <td class="border border-orange-200 px-2 py-1 text-center">{entry.roundNumber}</td>
               <td class="border border-orange-200 px-2 py-1">{entry.displayedPrompt}</td>
               <td class="border border-orange-200 px-2 py-1">{entry.correctAnswer}</td>
-              <td class="border border-orange-200 px-2 py-1">{entry.isCorrect ? "정답" : "오답"}</td>
+              <td class="border border-orange-200 px-2 py-1">
+                {entry.isCorrect ? "정답" : "오답"}
+              </td>
             </tr>
           ))}
         </tbody>

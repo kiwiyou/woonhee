@@ -16,21 +16,24 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
         with:
-          version: 10.29.3
+          run_install: false
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
           cache: pnpm
           node-version: 25
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+
+      - name: Format check (biome)
+        run: pnpm format:check
 
       - name: Lint (oxlint)
         run: pnpm lint:oxlint
