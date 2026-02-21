@@ -492,7 +492,7 @@ export default function GamePage() {
                 value={answer()}
               />
               <button
-                class="rounded-lg bg-green-700 px-5 py-2 text-white hover:bg-green-800"
+                class="min-w-[4.5rem] shrink-0 whitespace-nowrap rounded-lg bg-green-700 px-5 py-2 text-white hover:bg-green-800"
                 type="submit"
               >
                 제출
