@@ -141,10 +141,6 @@ export default function GamePage() {
     return clock() < currentRound.startedAt;
   });
 
-  const isAnswerInputLocked = createMemo(() => {
-    return Boolean(roundEnd() || summary() || isRoundStarting());
-  });
-
   const displayPrompt = createMemo(() => {
     const paneRound = roundPane();
     if (!paneRound) {
@@ -487,14 +483,12 @@ export default function GamePage() {
             <form class="flex flex-col gap-3 md:flex-row" onSubmit={submitAnswer}>
               <input
                 class="w-full rounded-lg border border-slate-300 px-3 py-2 text-lg"
-                disabled={isAnswerInputLocked()}
                 onInput={(event) => setAnswer(event.currentTarget.value)}
                 placeholder="정답을 정확히 입력하세요"
                 value={answer()}
               />
               <button
-                class="rounded-lg bg-green-700 px-5 py-2 text-white hover:bg-green-800 disabled:cursor-not-allowed disabled:bg-slate-400"
-                disabled={isAnswerInputLocked()}
+                class="rounded-lg bg-green-700 px-5 py-2 text-white hover:bg-green-800"
                 type="submit"
               >
                 제출
