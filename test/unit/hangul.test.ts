@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { createFakeChoseong, createPartialReveal, extractChoseong } from "../../src/lib/game/hangul";
+import {
+  createFakeChoseong,
+  createPartialReveal,
+  extractChoseong,
+} from "../../src/lib/game/hangul";
 
 describe("extractChoseong", () => {
   it("extracts choseong from hangul syllables", () => {

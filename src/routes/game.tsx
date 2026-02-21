@@ -6,7 +6,7 @@ import type {
   RoundHistoryEntry,
   RoundPublicState,
   WsClientMessage,
-  WsServerMessage
+  WsServerMessage,
 } from "../lib/types";
 
 const sessionOptionsKey = "woonhee-options";
@@ -31,7 +31,10 @@ const parseStoredOptions = (): GameOptions | null => {
       return null;
     }
 
-    if (parsed.rounds.type === "finite" && (!Number.isInteger(parsed.rounds.count) || parsed.rounds.count < 1)) {
+    if (
+      parsed.rounds.type === "finite" &&
+      (!Number.isInteger(parsed.rounds.count) || parsed.rounds.count < 1)
+    ) {
       return null;
     }
 
@@ -59,7 +62,7 @@ export default function GamePage() {
   const navigate = useNavigate();
 
   const [connection, setConnection] = createSignal<"connecting" | "connected" | "disconnected">(
-    "connecting"
+    "connecting",
   );
   const [session, setSession] = createSignal<PublicSessionState | null>(null);
   const [round, setRound] = createSignal<RoundPublicState | null>(null);
@@ -120,7 +123,7 @@ export default function GamePage() {
           setSummary({
             correctCount: message.payload.correctCount,
             totalRounds: message.payload.totalPlayed,
-            history: message.payload.history
+            history: message.payload.history,
           });
         }
         return;
@@ -149,8 +152,8 @@ export default function GamePage() {
             ...previous,
             revealed: {
               ...previous.revealed,
-              [message.payload.stage]: message.payload.data
-            }
+              [message.payload.stage]: message.payload.data,
+            },
           };
         });
         return;
@@ -195,7 +198,7 @@ export default function GamePage() {
         shouldAutoStart = false;
         send({
           type: "session.resume",
-          payload: { token }
+          payload: { token },
         });
         return;
       }
@@ -204,8 +207,8 @@ export default function GamePage() {
       send({
         type: "session.create",
         payload: {
-          options: localOptions as GameOptions
-        }
+          options: localOptions as GameOptions,
+        },
       });
     });
 
@@ -239,8 +242,8 @@ export default function GamePage() {
       type: "answer.submit",
       payload: {
         text: answer(),
-        clientRoundId: currentRound.roundId
-      }
+        clientRoundId: currentRound.roundId,
+      },
     });
   };
 
@@ -255,8 +258,8 @@ export default function GamePage() {
     send({
       type: "game.replay",
       payload: {
-        sameOptions: true
-      }
+        sameOptions: true,
+      },
     });
   };
 
@@ -331,7 +334,9 @@ export default function GamePage() {
           <div class="grid gap-3 rounded-xl border border-slate-200 bg-white p-4 md:grid-cols-4">
             <div>
               <p class="text-xs text-slate-500">모드</p>
-              <p class="text-lg">{session()?.options.mode === "choseong" ? "초성퀴즈" : "운자퀴즈"}</p>
+              <p class="text-lg">
+                {session()?.options.mode === "choseong" ? "초성퀴즈" : "운자퀴즈"}
+              </p>
             </div>
             <div>
               <p class="text-xs text-slate-500">현재 라운드</p>
@@ -352,7 +357,9 @@ export default function GamePage() {
           <section class="space-y-4 rounded-xl border border-slate-300 bg-white p-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <h2 class="text-2xl">문제</h2>
-              <p class="rounded-lg bg-slate-900 px-3 py-1 text-xl text-white">남은 시간 {secondsLeft()}초</p>
+              <p class="rounded-lg bg-slate-900 px-3 py-1 text-xl text-white">
+                남은 시간 {secondsLeft()}초
+              </p>
             </div>
 
             <p class="rounded-xl bg-amber-50 px-4 py-5 text-center font-mono text-4xl tracking-[0.25em] md:text-5xl">
@@ -402,7 +409,8 @@ export default function GamePage() {
             <p class="mt-2">정답: {roundEnd()?.correctAnswer}</p>
             <p>의미: {roundEnd()?.meaning}</p>
             <p>
-              판정: {roundEnd()?.wasCorrect ? "정답" : "시간 초과"} ({roundEnd()?.resolvedBy === "correct" ? "입력" : "종료"})
+              판정: {roundEnd()?.wasCorrect ? "정답" : "시간 초과"} (
+              {roundEnd()?.resolvedBy === "correct" ? "입력" : "종료"})
             </p>
           </section>
         )}
@@ -427,10 +435,14 @@ export default function GamePage() {
                 </thead>
                 <tbody>
                   {shownHistory().map((entry) => (
-                    <tr>
-                      <td class="border border-orange-200 px-2 py-1 text-center">{entry.roundNumber}</td>
+                    <tr key={`${entry.roundNumber}-${entry.correctAnswer}`}>
+                      <td class="border border-orange-200 px-2 py-1 text-center">
+                        {entry.roundNumber}
+                      </td>
                       <td class="border border-orange-200 px-2 py-1">{entry.displayedPrompt}</td>
-                      <td class="border border-orange-200 px-2 py-1">{entry.playerAnswer || "(없음)"}</td>
+                      <td class="border border-orange-200 px-2 py-1">
+                        {entry.playerAnswer || "(없음)"}
+                      </td>
                       <td class="border border-orange-200 px-2 py-1">{entry.correctAnswer}</td>
                       <td class="border border-orange-200 px-2 py-1">
                         {entry.isCorrect ? "정답" : "오답"}
@@ -460,7 +472,11 @@ export default function GamePage() {
           </section>
         ) : (
           <div class="flex justify-end">
-            <button class="rounded-lg border border-red-500 px-4 py-2 text-red-700" onClick={stopGame} type="button">
+            <button
+              class="rounded-lg border border-red-500 px-4 py-2 text-red-700"
+              onClick={stopGame}
+              type="button"
+            >
               게임 종료
             </button>
           </div>

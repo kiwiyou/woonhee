@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import type Database from "better-sqlite3";
-import { type RawData, type WebSocket } from "ws";
+import type { RawData, WebSocket } from "ws";
 import { z } from "zod";
 import { createFakeChoseong, createPartialReveal, extractChoseong } from "../game/hangul";
 import { createSeededRng, pickRandom } from "../game/random";
@@ -12,7 +12,7 @@ import type {
   RoundPublicState,
   SessionStatus,
   WsClientMessage,
-  WsServerMessage
+  WsServerMessage,
 } from "../types";
 import { getHintsByItemId, getRandomQuizItem } from "./contentRepo";
 import { getDb } from "./db";
@@ -24,17 +24,17 @@ const sessionTtlMs = 30 * 60 * 1000;
 const roundsOptionSchema = z.discriminatedUnion("type", [
   z.object({
     type: z.literal("finite"),
-    count: z.number().int().min(1)
+    count: z.number().int().min(1),
   }),
   z.object({
-    type: z.literal("infinite")
-  })
+    type: z.literal("infinite"),
+  }),
 ]);
 
 const optionsSchema = z.object({
   mode: z.enum(["choseong", "woonja"]),
   rounds: roundsOptionSchema,
-  roundTimeSec: z.number().int().min(5).max(600)
+  roundTimeSec: z.number().int().min(5).max(600),
 });
 
 interface InternalRoundState {
@@ -101,8 +101,8 @@ export class GameHub {
           type: "error",
           payload: {
             code: "SERVER_SHUTDOWN",
-            message: "서버가 종료되었습니다."
-          }
+            message: "서버가 종료되었습니다.",
+          },
         });
         session.socket.close(1012, "server shutdown");
       }
@@ -137,8 +137,8 @@ export class GameHub {
         type: "error",
         payload: {
           code: "BAD_MESSAGE",
-          message: "유효하지 않은 메시지 형식입니다."
-        }
+          message: "유효하지 않은 메시지 형식입니다.",
+        },
       });
       return;
     }
@@ -147,7 +147,7 @@ export class GameHub {
       case "session.create": {
         const parsed = z
           .object({
-            options: optionsSchema
+            options: optionsSchema,
           })
           .safeParse(message.payload);
 
@@ -156,8 +156,8 @@ export class GameHub {
             type: "error",
             payload: {
               code: "INVALID_OPTIONS",
-              message: "게임 옵션이 올바르지 않습니다."
-            }
+              message: "게임 옵션이 올바르지 않습니다.",
+            },
           });
           return;
         }
@@ -169,7 +169,7 @@ export class GameHub {
       case "session.resume": {
         const parsed = z
           .object({
-            token: z.string().min(10)
+            token: z.string().min(10),
           })
           .safeParse(message.payload);
 
@@ -178,8 +178,8 @@ export class GameHub {
             type: "error",
             payload: {
               code: "INVALID_TOKEN",
-              message: "세션 토큰이 올바르지 않습니다."
-            }
+              message: "세션 토큰이 올바르지 않습니다.",
+            },
           });
           return;
         }
@@ -200,8 +200,8 @@ export class GameHub {
             type: "error",
             payload: {
               code: "INVALID_STATE",
-              message: "현재 상태에서는 게임을 시작할 수 없습니다."
-            }
+              message: "현재 상태에서는 게임을 시작할 수 없습니다.",
+            },
           });
           return;
         }
@@ -224,7 +224,7 @@ export class GameHub {
         const parsed = z
           .object({
             text: z.string().max(120),
-            clientRoundId: z.string().optional()
+            clientRoundId: z.string().optional(),
           })
           .safeParse(message.payload);
 
@@ -255,8 +255,8 @@ export class GameHub {
             type: "error",
             payload: {
               code: "NOT_STARTED",
-              message: "시작된 게임이 없습니다."
-            }
+              message: "시작된 게임이 없습니다.",
+            },
           });
           return;
         }
@@ -277,8 +277,8 @@ export class GameHub {
             type: "error",
             payload: {
               code: "INVALID_STATE",
-              message: "게임 종료 후에만 다시 시작할 수 있습니다."
-            }
+              message: "게임 종료 후에만 다시 시작할 수 있습니다.",
+            },
           });
           return;
         }
@@ -291,7 +291,7 @@ export class GameHub {
       case "ping": {
         const parsed = z
           .object({
-            ts: z.number()
+            ts: z.number(),
           })
           .safeParse(message.payload);
 
@@ -302,8 +302,8 @@ export class GameHub {
         this.emitRaw(socket, {
           type: "pong",
           payload: {
-            ts: parsed.data.ts
-          }
+            ts: parsed.data.ts,
+          },
         });
         return;
       }
@@ -313,8 +313,8 @@ export class GameHub {
           type: "error",
           payload: {
             code: "UNSUPPORTED_MESSAGE",
-            message: "지원하지 않는 메시지 타입입니다."
-          }
+            message: "지원하지 않는 메시지 타입입니다.",
+          },
         });
     }
   }
@@ -345,7 +345,7 @@ export class GameHub {
       history: [],
       timers: new Set(),
       createdAt: Date.now(),
-      lastActiveAt: Date.now()
+      lastActiveAt: Date.now(),
     };
 
     this.sessions.set(session.id, session);
@@ -356,8 +356,8 @@ export class GameHub {
       payload: {
         sessionId: session.id,
         token: session.token,
-        options: session.options
-      }
+        options: session.options,
+      },
     });
     this.sendSnapshot(session);
   }
@@ -369,8 +369,8 @@ export class GameHub {
         type: "error",
         payload: {
           code: "SESSION_EXPIRED",
-          message: "세션이 만료되었거나 토큰이 유효하지 않습니다."
-        }
+          message: "세션이 만료되었거나 토큰이 유효하지 않습니다.",
+        },
       });
       return;
     }
@@ -381,8 +381,8 @@ export class GameHub {
         type: "error",
         payload: {
           code: "SESSION_NOT_FOUND",
-          message: "세션을 찾을 수 없습니다."
-        }
+          message: "세션을 찾을 수 없습니다.",
+        },
       });
       return;
     }
@@ -396,20 +396,24 @@ export class GameHub {
       payload: {
         sessionId: session.id,
         token: session.token,
-        options: session.options
-      }
+        options: session.options,
+      },
     });
     this.sendSnapshot(session);
   }
 
   private attachSocket(session: SessionRuntime, socket: WebSocket): void {
-    if (session.socket && session.socket !== socket && session.socket.readyState === wsReadyStateOpen) {
+    if (
+      session.socket &&
+      session.socket !== socket &&
+      session.socket.readyState === wsReadyStateOpen
+    ) {
       this.emit(session, {
         type: "error",
         payload: {
           code: "SESSION_REPLACED",
-          message: "동일 세션으로 새 연결이 생성되어 기존 연결을 종료합니다."
-        }
+          message: "동일 세션으로 새 연결이 생성되어 기존 연결을 종료합니다.",
+        },
       });
       session.socket.close(1000, "session replaced");
     }
@@ -428,8 +432,8 @@ export class GameHub {
         type: "error",
         payload: {
           code: "NO_SESSION",
-          message: "세션이 없습니다. 먼저 세션을 생성하세요."
-        }
+          message: "세션이 없습니다. 먼저 세션을 생성하세요.",
+        },
       });
       return undefined;
     }
@@ -440,8 +444,8 @@ export class GameHub {
         type: "error",
         payload: {
           code: "SESSION_NOT_FOUND",
-          message: "세션을 찾을 수 없습니다."
-        }
+          message: "세션을 찾을 수 없습니다.",
+        },
       });
       return undefined;
     }
@@ -454,7 +458,10 @@ export class GameHub {
   }
 
   private startRound(session: SessionRuntime): void {
-    if (session.options.rounds.type === "finite" && session.history.length >= session.options.rounds.count) {
+    if (
+      session.options.rounds.type === "finite" &&
+      session.history.length >= session.options.rounds.count
+    ) {
       this.endGame(session);
       return;
     }
@@ -488,7 +495,7 @@ export class GameHub {
       endsAt,
       revealed: {},
       lastInput: "",
-      resolved: false
+      resolved: false,
     };
 
     session.round = round;
@@ -498,7 +505,7 @@ export class GameHub {
 
     this.emit(session, {
       type: "round.started",
-      payload: this.toPublicRound(round)
+      payload: this.toPublicRound(round),
     });
     this.sendSnapshot(session);
 
@@ -528,7 +535,7 @@ export class GameHub {
     session: SessionRuntime,
     roundId: string,
     stage: "hint1" | "hint2" | "partial",
-    data: string
+    data: string,
   ): void {
     const round = session.round;
     if (!round || round.roundId !== roundId || round.resolved || session.status !== "in_round") {
@@ -543,8 +550,8 @@ export class GameHub {
       payload: {
         roundId,
         stage,
-        data
-      }
+        data,
+      },
     });
     this.sendSnapshot(session);
   }
@@ -571,7 +578,7 @@ export class GameHub {
       correctAnswer: round.keyword,
       meaning: round.meaning,
       isCorrect: wasCorrect,
-      resolvedBy
+      resolvedBy,
     });
 
     session.status = "round_result";
@@ -585,13 +592,14 @@ export class GameHub {
         wasCorrect,
         correctAnswer: round.keyword,
         meaning: round.meaning,
-        resolvedBy
-      }
+        resolvedBy,
+      },
     });
     this.sendSnapshot(session);
 
     const shouldEnd =
-      session.options.rounds.type === "finite" && session.history.length >= session.options.rounds.count;
+      session.options.rounds.type === "finite" &&
+      session.history.length >= session.options.rounds.count;
 
     if (shouldEnd) {
       this.schedule(session, 1300, () => {
@@ -620,8 +628,8 @@ export class GameHub {
       payload: {
         correctCount: session.correctCount,
         totalRounds: session.history.length,
-        history: session.history
-      }
+        history: session.history,
+      },
     });
     this.sendSnapshot(session);
   }
@@ -638,10 +646,13 @@ export class GameHub {
   }
 
   private schedule(session: SessionRuntime, delayMs: number, callback: () => void): void {
-    const timer = setTimeout(() => {
-      session.timers.delete(timer);
-      callback();
-    }, Math.max(0, Math.floor(delayMs)));
+    const timer = setTimeout(
+      () => {
+        session.timers.delete(timer);
+        callback();
+      },
+      Math.max(0, Math.floor(delayMs)),
+    );
 
     timer.unref();
     session.timers.add(timer);
@@ -662,8 +673,8 @@ export class GameHub {
       startedAt: round.startedAt,
       endsAt: round.endsAt,
       revealed: {
-        ...round.revealed
-      }
+        ...round.revealed,
+      },
     };
   }
 
@@ -676,14 +687,17 @@ export class GameHub {
       correctCount: session.correctCount,
       totalPlayed: session.history.length,
       history: [...session.history],
-      round: session.status === "in_round" && session.round ? this.toPublicRound(session.round) : undefined
+      round:
+        session.status === "in_round" && session.round
+          ? this.toPublicRound(session.round)
+          : undefined,
     };
   }
 
   private sendSnapshot(session: SessionRuntime): void {
     this.emit(session, {
       type: "state.snapshot",
-      payload: this.toSnapshot(session)
+      payload: this.toSnapshot(session),
     });
   }
 
@@ -717,8 +731,8 @@ export class GameHub {
           type: "error",
           payload: {
             code: "SESSION_TIMEOUT",
-            message: "세션이 만료되었습니다. 메인 화면에서 새 게임을 시작해 주세요."
-          }
+            message: "세션이 만료되었습니다. 메인 화면에서 새 게임을 시작해 주세요.",
+          },
         });
         session.socket.close(4001, "session timeout");
       }

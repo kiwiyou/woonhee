@@ -38,7 +38,7 @@ export default function HomePage() {
     return {
       mode: mode() as GameMode,
       rounds,
-      roundTimeSec: Math.max(5, roundTimeSec())
+      roundTimeSec: Math.max(5, roundTimeSec()),
     };
   };
 
@@ -61,8 +61,8 @@ export default function HomePage() {
           <p class="text-sm font-bold uppercase text-accent">WOONHEE</p>
           <h1 class="text-4xl text-ink md:text-5xl">운희 퀴즈</h1>
           <p class="max-w-2xl text-sm text-slate-700 md:text-base">
-            초성퀴즈와 운자퀴즈를 한 번에 즐기는 서버 동기화 게임입니다. 옵션을 선택하면 즉시 새 세션이
-            시작됩니다.
+            초성퀴즈와 운자퀴즈를 한 번에 즐기는 서버 동기화 게임입니다. 옵션을 선택하면 즉시 새
+            세션이 시작됩니다.
           </p>
         </header>
 

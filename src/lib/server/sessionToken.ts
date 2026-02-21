@@ -14,7 +14,7 @@ const sign = (rawPayload: string): string => {
 export const createSessionToken = (sid: string, ttlMs: number): string => {
   const payload: SessionTokenPayload = {
     sid,
-    exp: Date.now() + ttlMs
+    exp: Date.now() + ttlMs,
   };
 
   const encodedPayload = Buffer.from(JSON.stringify(payload), "utf8").toString("base64url");

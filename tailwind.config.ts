@@ -8,9 +8,9 @@ export default {
         paper: "#f7f3e9",
         ink: "#102018",
         accent: "#ef7b45",
-        accent2: "#14532d"
-      }
-    }
+        accent2: "#14532d",
+      },
+    },
   },
-  plugins: []
+  plugins: [],
 } satisfies Config;

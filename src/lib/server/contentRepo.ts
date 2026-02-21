@@ -16,7 +16,7 @@ export const getRandomQuizItem = (db: Database.Database): QuizItem => {
       `SELECT id, keyword, meaning
        FROM quiz_items
        ORDER BY RANDOM()
-       LIMIT 1`
+       LIMIT 1`,
     )
     .get();
 
@@ -33,7 +33,7 @@ export const getHintsByItemId = (db: Database.Database, itemId: number): string[
       `SELECT hint_text
        FROM quiz_hints
        WHERE item_id = ?
-       ORDER BY id ASC`
+       ORDER BY id ASC`,
     )
     .all(itemId);
 

@@ -13,14 +13,14 @@ const server = createServer((_req, res) => {
   res.end(
     JSON.stringify({
       name: "woonhee-ws",
-      status: "ok"
-    })
+      status: "ok",
+    }),
   );
 });
 
 const wss = new WebSocketServer({
   server,
-  path
+  path,
 });
 
 wss.on("connection", (socket) => {
