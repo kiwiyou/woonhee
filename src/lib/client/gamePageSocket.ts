@@ -88,7 +88,11 @@ export const createServerHandlers = (context: ServerHandlerContext): ServerHandl
   "state.snapshot": (message): void => {
     context.signals.setSession(message.payload);
     context.signals.setRound(message.payload.round ?? null);
-    context.signals.setRoundPane(message.payload.round ?? null);
+    if (message.payload.round) {
+      context.signals.setRoundPane(message.payload.round);
+    } else if (message.payload.status !== "round_result") {
+      context.signals.setRoundPane(null);
+    }
     if (message.payload.status === "game_over") {
       context.signals.setSummary({
         correctCount: message.payload.correctCount,
