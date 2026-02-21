@@ -1,56 +1,82 @@
-import { useNavigate } from "@solidjs/router";
-import { createMemo, createSignal } from "solid-js";
 import type { GameMode, GameOptions } from "../lib/types";
+import { type JSX, createMemo, createSignal } from "solid-js";
+import { useNavigate } from "@solidjs/router";
+
+const DEFAULT_FINITE_ROUNDS = 5;
+const DEFAULT_ROUND_TIME_SEC = 30;
+const MIN_ROUND_COUNT = 1;
+const MIN_ROUND_TIME_SEC = 5;
 
 const sessionOptionsKey = "woonhee-options";
 const sessionTokenKey = "woonhee-session-token";
 
-export default function HomePage() {
+type RoundType = "finite" | "infinite";
+
+interface HomeFormState {
+  finiteRounds: number;
+  mode: GameMode | "";
+  roundTimeSec: number;
+  roundType: RoundType;
+}
+
+const toFiniteNumber = (value: number, fallback: number): number =>
+  Number.isFinite(value) ? value : fallback;
+
+const canStartGame = (state: HomeFormState): boolean => {
+  if (!state.mode) {
+    return false;
+  }
+
+  if (state.roundType === "finite" && state.finiteRounds < MIN_ROUND_COUNT) {
+    return false;
+  }
+
+  return state.roundTimeSec >= MIN_ROUND_TIME_SEC;
+};
+
+const buildOptions = (state: Omit<HomeFormState, "mode"> & { mode: GameMode }): GameOptions => ({
+  mode: state.mode,
+  roundTimeSec: Math.max(MIN_ROUND_TIME_SEC, state.roundTimeSec),
+  rounds:
+    state.roundType === "infinite"
+      ? { type: "infinite" as const }
+      : {
+          count: Math.max(MIN_ROUND_COUNT, state.finiteRounds),
+          type: "finite" as const,
+        },
+});
+
+export default function HomePage(): JSX.Element {
   const navigate = useNavigate();
-
   const [mode, setMode] = createSignal<GameMode | "">("");
-  const [roundType, setRoundType] = createSignal<"finite" | "infinite">("finite");
-  const [finiteRounds, setFiniteRounds] = createSignal(5);
-  const [roundTimeSec, setRoundTimeSec] = createSignal(30);
+  const [roundType, setRoundType] = createSignal<RoundType>("finite");
+  const [finiteRounds, setFiniteRounds] = createSignal(DEFAULT_FINITE_ROUNDS);
+  const [roundTimeSec, setRoundTimeSec] = createSignal(DEFAULT_ROUND_TIME_SEC);
 
-  const canStart = createMemo(() => {
-    if (!mode()) {
-      return false;
-    }
+  const canStart = createMemo(() =>
+    canStartGame({
+      finiteRounds: finiteRounds(),
+      mode: mode(),
+      roundTimeSec: roundTimeSec(),
+      roundType: roundType(),
+    }),
+  );
 
-    if (roundType() === "finite" && finiteRounds() < 1) {
-      return false;
-    }
-
-    if (roundTimeSec() < 5) {
-      return false;
-    }
-
-    return true;
-  });
-
-  const buildOptions = (): GameOptions => {
-    const rounds =
-      roundType() === "infinite"
-        ? { type: "infinite" as const }
-        : { type: "finite" as const, count: Math.max(1, finiteRounds()) };
-
-    return {
-      mode: mode() as GameMode,
-      rounds,
-      roundTimeSec: Math.max(5, roundTimeSec()),
-    };
-  };
-
-  const startGame = (event: Event) => {
+  const startGame = (event: Event): void => {
     event.preventDefault();
-    if (!canStart()) {
+    const selectedMode = mode();
+    if (!selectedMode || !canStart()) {
       return;
     }
 
-    const options = buildOptions();
-    sessionStorage.setItem(sessionOptionsKey, JSON.stringify(options));
+    const options = buildOptions({
+      finiteRounds: finiteRounds(),
+      mode: selectedMode,
+      roundTimeSec: roundTimeSec(),
+      roundType: roundType(),
+    });
     sessionStorage.removeItem(sessionTokenKey);
+    sessionStorage.setItem(sessionOptionsKey, JSON.stringify(options));
     navigate("/game");
   };
 
@@ -75,7 +101,7 @@ export default function HomePage() {
                     ? "border-accent bg-orange-100"
                     : "border-slate-300 bg-white hover:border-accent"
                 }`}
-                onClick={(event) => {
+                onClick={(event): void => {
                   event.preventDefault();
                   setMode("choseong");
                 }}
@@ -89,7 +115,7 @@ export default function HomePage() {
                     ? "border-accent bg-orange-100"
                     : "border-slate-300 bg-white hover:border-accent"
                 }`}
-                onClick={(event) => {
+                onClick={(event): void => {
                   event.preventDefault();
                   setMode("woonja");
                 }}
@@ -107,7 +133,7 @@ export default function HomePage() {
                 <input
                   checked={roundType() === "finite"}
                   name="roundType"
-                  onInput={() => setRoundType("finite")}
+                  onInput={(): void => setRoundType("finite")}
                   type="radio"
                 />
                 유한
@@ -115,8 +141,12 @@ export default function HomePage() {
               <input
                 class="w-24 rounded-md border border-slate-300 px-3 py-2 disabled:bg-slate-100"
                 disabled={roundType() !== "finite"}
-                min={1}
-                onInput={(event) => setFiniteRounds(event.currentTarget.valueAsNumber || 1)}
+                min={MIN_ROUND_COUNT}
+                onInput={(event): void =>
+                  setFiniteRounds(
+                    toFiniteNumber(event.currentTarget.valueAsNumber, MIN_ROUND_COUNT),
+                  )
+                }
                 type="number"
                 value={finiteRounds()}
               />
@@ -124,7 +154,7 @@ export default function HomePage() {
                 <input
                   checked={roundType() === "infinite"}
                   name="roundType"
-                  onInput={() => setRoundType("infinite")}
+                  onInput={(): void => setRoundType("infinite")}
                   type="radio"
                 />
                 무한
@@ -136,8 +166,12 @@ export default function HomePage() {
             <legend class="text-lg">라운드 시간 (초)</legend>
             <input
               class="w-32 rounded-md border border-slate-300 px-3 py-2"
-              min={5}
-              onInput={(event) => setRoundTimeSec(event.currentTarget.valueAsNumber || 5)}
+              min={MIN_ROUND_TIME_SEC}
+              onInput={(event): void =>
+                setRoundTimeSec(
+                  toFiniteNumber(event.currentTarget.valueAsNumber, MIN_ROUND_TIME_SEC),
+                )
+              }
               type="number"
               value={roundTimeSec()}
             />

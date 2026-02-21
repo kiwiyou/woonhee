@@ -1,22 +1,10 @@
+import Database from "better-sqlite3";
 import fs from "node:fs";
 import path from "node:path";
-import Database from "better-sqlite3";
 
 const DB_PATH = process.env.WOONHEE_DB_PATH ?? path.join(process.cwd(), "data", "woonhee.db");
 
-let dbInstance: Database.Database | undefined;
-
-export const getDb = (): Database.Database => {
-  if (dbInstance) {
-    return dbInstance;
-  }
-
-  fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
-  dbInstance = new Database(DB_PATH);
-  dbInstance.pragma("foreign_keys = ON");
-  initSchema(dbInstance);
-  return dbInstance;
-};
+let dbInstance: Database.Database | null = null;
 
 export const initSchema = (db: Database.Database): void => {
   db.exec(`
@@ -37,4 +25,16 @@ export const initSchema = (db: Database.Database): void => {
 
     CREATE INDEX IF NOT EXISTS idx_quiz_hints_item_id ON quiz_hints(item_id);
   `);
+};
+
+export const getDb = (): Database.Database => {
+  if (dbInstance !== null) {
+    return dbInstance;
+  }
+
+  fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
+  dbInstance = new Database(DB_PATH);
+  dbInstance.pragma("foreign_keys = ON");
+  initSchema(dbInstance);
+  return dbInstance;
 };

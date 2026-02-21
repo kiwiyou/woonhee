@@ -10,6 +10,14 @@ interface HintRow {
   hint_text: string;
 }
 
+const toHintTexts = (rows: HintRow[]): string[] => {
+  const hints: string[] = [];
+  for (const row of rows) {
+    hints.push(row.hint_text);
+  }
+  return hints;
+};
+
 export const getRandomQuizItem = (db: Database.Database): QuizItem => {
   const row = db
     .prepare<unknown[], QuizItem>(
@@ -37,5 +45,5 @@ export const getHintsByItemId = (db: Database.Database, itemId: number): string[
     )
     .all(itemId);
 
-  return rows.map((row) => row.hint_text);
+  return toHintTexts(rows);
 };

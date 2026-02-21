@@ -20,41 +20,43 @@ export const CHOSEONGS = [
   "ㅎ",
 ] as const;
 
-const mulberry32 = (seed: number) => {
-  let state = seed;
+const HASH_MODULUS = 2_147_483_647;
+const HASH_MULTIPLIER = 131;
+const LCG_MULTIPLIER = 48_271;
+const ONE = 1;
+const ZERO = 0;
 
-  return () => {
-    state += 0x6d2b79f5;
-    let t = state;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
+const normalizeSeed = (seed: number): number => {
+  const normalized = Math.abs(Math.floor(seed)) % HASH_MODULUS;
+  return normalized === ZERO ? ONE : normalized;
 };
 
 const seedFromString = (input: string): number => {
-  let hash = 0;
-  for (let i = 0; i < input.length; i += 1) {
-    hash = (hash << 5) - hash + input.charCodeAt(i);
-    hash |= 0;
+  let hash = ONE;
+  for (let index = ZERO; index < input.length; index += ONE) {
+    hash = (hash * HASH_MULTIPLIER + input.charCodeAt(index)) % HASH_MODULUS;
   }
-  return hash ^ 0x9e3779b9;
+  return normalizeSeed(hash);
 };
 
-export const createSeededRng = (seed: string): (() => number) => {
-  return mulberry32(seedFromString(seed));
+export const createSeededRng = (seed: string): () => number => {
+  let state = seedFromString(seed);
+  return (): number => {
+    state = (state * LCG_MULTIPLIER) % HASH_MODULUS;
+    return state / HASH_MODULUS;
+  };
 };
 
-export const pickRandom = <T>(items: T[], rng: () => number, count: number): T[] => {
+export const pickRandom = <Item>(items: Item[], rng: () => number, count: number): Item[] => {
   if (count >= items.length) {
     return [...items];
   }
 
   const clone = [...items];
-  for (let i = clone.length - 1; i > 0; i -= 1) {
-    const j = Math.floor(rng() * (i + 1));
-    [clone[i], clone[j]] = [clone[j], clone[i]];
+  for (let index = clone.length - ONE; index > ZERO; index -= ONE) {
+    const swapIndex = Math.floor(rng() * (index + ONE));
+    [clone[index], clone[swapIndex]] = [clone[swapIndex], clone[index]];
   }
 
-  return clone.slice(0, count);
+  return clone.slice(ZERO, count);
 };

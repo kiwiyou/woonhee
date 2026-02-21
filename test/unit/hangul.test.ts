@@ -1,17 +1,33 @@
-import { describe, expect, it } from "vitest";
 import {
   createFakeChoseong,
   createPartialReveal,
   extractChoseong,
 } from "../../src/lib/game/hangul";
+import { describe, expect, it } from "vitest";
 
+const CHAR_INDEX_ZERO = 0;
 const HANGUL_BASE = 0xac00;
 const HANGUL_LAST = 0xd7a3;
-const JUNGSEONG_COUNT = 21;
 const JONGSEONG_COUNT = 28;
+const JUNGSEONG_COUNT = 21;
+const KEYWORD_CHAR_INDEX_HYPHEN = 2;
+const KEYWORD_CHAR_INDEX_ONE = 3;
+const KEYWORD_CHAR_INDEX_ZERO = 0;
+const ONE = 1;
+const PARTIAL_MASK = "◯";
+const PARTIAL_REVEAL_DIVISOR = 3;
+const SPACE_INDEX_FIRST = 1;
+const SPACE_INDEX_SECOND = 3;
+const ZERO = 0;
 
-const decomposeSyllable = (char: string) => {
-  const code = char.charCodeAt(0);
+interface DecomposedSyllable {
+  choseongIndex: number;
+  jongseongIndex: number;
+  jungseongIndex: number;
+}
+
+const decomposeSyllable = (char: string): DecomposedSyllable | null => {
+  const code = char.charCodeAt(CHAR_INDEX_ZERO);
   if (code < HANGUL_BASE || code > HANGUL_LAST) {
     return null;
   }
@@ -23,69 +39,90 @@ const decomposeSyllable = (char: string) => {
   );
   const jongseongIndex = syllableIndex % JONGSEONG_COUNT;
 
-  return { choseongIndex, jungseongIndex, jongseongIndex };
+  return {
+    choseongIndex,
+    jongseongIndex,
+    jungseongIndex,
+  };
 };
 
-describe("extractChoseong", () => {
-  it("extracts choseong from hangul syllables", () => {
-    expect(extractChoseong("한글날")).toBe("ㅎㄱㄴ");
-    expect(extractChoseong("초성 퀴즈")).toBe("ㅊㅅ ㅋㅈ");
-  });
+const assertMixedSyllable = (mixedChar: string, originalChar: string): void => {
+  const mixed = decomposeSyllable(mixedChar);
+  const original = decomposeSyllable(originalChar);
 
-  it("keeps non-hangul characters", () => {
-    expect(extractChoseong("ABC123")).toBe("ABC123");
-  });
-});
+  expect(mixed).not.toBeNull();
+  expect(original).not.toBeNull();
+  if (!mixed || !original) {
+    throw new Error("invalid decomposition");
+  }
 
-describe("createFakeChoseong", () => {
-  it("keeps full syllables but mixes choseong only", () => {
-    const keyword = "별다방";
-    const fake = createFakeChoseong(keyword, "seed-1");
-    const originalChars = [...keyword];
-    const fakeChars = [...fake];
+  expect(mixed.choseongIndex).not.toBe(original.choseongIndex);
+  expect(mixed.jongseongIndex).toBe(original.jongseongIndex);
+  expect(mixed.jungseongIndex).toBe(original.jungseongIndex);
+};
 
-    expect(fakeChars).toHaveLength(originalChars.length);
+const testExtractsChoseongFromHangul = (): void => {
+  expect(extractChoseong("한글날")).toBe("ㅎㄱㄴ");
+  expect(extractChoseong("초성 퀴즈")).toBe("ㅊㅅ ㅋㅈ");
+};
 
-    for (let i = 0; i < originalChars.length; i += 1) {
-      const original = decomposeSyllable(originalChars[i]);
-      const mixed = decomposeSyllable(fakeChars[i]);
+const testKeepsNonHangulInExtract = (): void => {
+  expect(extractChoseong("ABC123")).toBe("ABC123");
+};
 
-      expect(mixed).not.toBeNull();
-      expect(original).not.toBeNull();
-      if (!mixed || !original) {
-        throw new Error("invalid decomposition");
-      }
+const testCreateFakeChoseongMixesOnlyChoseong = (): void => {
+  const keyword = "별다방";
+  const fakeChars = [...createFakeChoseong(keyword, "seed-1")];
+  const originalChars = [...keyword];
 
-      expect(mixed.choseongIndex).not.toBe(original.choseongIndex);
-      expect(mixed.jungseongIndex).toBe(original.jungseongIndex);
-      expect(mixed.jongseongIndex).toBe(original.jongseongIndex);
+  expect(fakeChars).toHaveLength(originalChars.length);
+  for (let index = ZERO; index < originalChars.length; index += ONE) {
+    assertMixedSyllable(fakeChars[index], originalChars[index]);
+  }
+};
+
+const testCreateFakeChoseongKeepsNonHangul = (): void => {
+  const keyword = "A별-1";
+  const fake = createFakeChoseong(keyword, "seed-2");
+
+  expect(fake[KEYWORD_CHAR_INDEX_ZERO]).toBe("A");
+  expect(fake[KEYWORD_CHAR_INDEX_HYPHEN]).toBe("-");
+  expect(fake[KEYWORD_CHAR_INDEX_ONE]).toBe("1");
+};
+
+const testCreatePartialRevealCount = (): void => {
+  const keyword = "도서관";
+  const partial = createPartialReveal(keyword, "round-1");
+  let visibleCount = ZERO;
+
+  for (const char of partial) {
+    if (char !== PARTIAL_MASK) {
+      visibleCount += ONE;
     }
-  });
+  }
 
-  it("keeps non-hangul characters unchanged", () => {
-    const keyword = "A별-1";
-    const fake = createFakeChoseong(keyword, "seed-2");
+  expect(visibleCount).toBe(Math.ceil(keyword.length / PARTIAL_REVEAL_DIVISOR));
+};
 
-    expect(fake[0]).toBe("A");
-    expect(fake[2]).toBe("-");
-    expect(fake[3]).toBe("1");
-  });
+const testCreatePartialRevealWhitespace = (): void => {
+  const keyword = "한 글 날";
+  const partial = createPartialReveal(keyword, "round-2");
+
+  expect(partial[SPACE_INDEX_FIRST]).toBe(" ");
+  expect(partial[SPACE_INDEX_SECOND]).toBe(" ");
+};
+
+describe("extractChoseong", (): void => {
+  it("extracts choseong from hangul syllables", testExtractsChoseongFromHangul);
+  it("keeps non-hangul characters", testKeepsNonHangulInExtract);
 });
 
-describe("createPartialReveal", () => {
-  it("reveals ceil(length/3) letters", () => {
-    const keyword = "도서관";
-    const partial = createPartialReveal(keyword, "round-1");
-    const visibleCount = [...partial].filter((char) => char !== "◯").length;
+describe("createFakeChoseong", (): void => {
+  it("keeps full syllables but mixes choseong only", testCreateFakeChoseongMixesOnlyChoseong);
+  it("keeps non-hangul characters unchanged", testCreateFakeChoseongKeepsNonHangul);
+});
 
-    expect(visibleCount).toBe(Math.ceil(keyword.length / 3));
-  });
-
-  it("preserves whitespace", () => {
-    const keyword = "한 글 날";
-    const partial = createPartialReveal(keyword, "round-2");
-
-    expect(partial[1]).toBe(" ");
-    expect(partial[3]).toBe(" ");
-  });
+describe("createPartialReveal", (): void => {
+  it("reveals ceil(length/3) letters", testCreatePartialRevealCount);
+  it("preserves whitespace", testCreatePartialRevealWhitespace);
 });

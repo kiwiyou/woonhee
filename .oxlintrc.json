@@ -1,6 +1,25 @@
 {
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "categories": {
+    "correctness": "error",
+    "nursery": "error",
+    "pedantic": "error",
+    "perf": "error",
+    "restriction": "error",
+    "style": "error",
+    "suspicious": "error"
+  },
+  "env": {
+    "browser": true,
+    "node": true
+  },
   "plugins": ["typescript"],
   "rules": {
-    "no-console": "warn"
+    "max-depth": "allow",
+    "max-lines-per-function": "allow",
+    "max-nested-callbacks": ["error", 3],
+    "no-magic-numbers": "allow",
+    "no-ternary": "allow",
+    "sort-keys": "allow"
   }
 }
