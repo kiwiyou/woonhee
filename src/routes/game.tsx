@@ -90,12 +90,10 @@ export default function GamePage() {
   const [answer, setAnswer] = createSignal("");
   const [error, setError] = createSignal<string | null>(null);
   const [clock, setClock] = createSignal(Date.now());
-  const [roundNotice, setRoundNotice] = createSignal<string | null>(null);
 
   let ws: WebSocket | null = null;
   let localOptions: GameOptions | null = null;
   let shouldAutoStart = false;
-  let noticeTimer: ReturnType<typeof setTimeout> | undefined;
 
   const timeLeftMs = createMemo(() => {
     const currentRound = round();
@@ -103,7 +101,8 @@ export default function GamePage() {
       return 0;
     }
 
-    return Math.max(0, currentRound.endsAt - clock());
+    const effectiveNow = Math.max(clock(), currentRound.startedAt);
+    return Math.max(0, currentRound.endsAt - effectiveNow);
   });
 
   const timeLeftText = createMemo(() => {
@@ -131,6 +130,18 @@ export default function GamePage() {
     }
 
     return session()?.history ?? [];
+  });
+
+  const isRoundStarting = createMemo(() => {
+    const currentRound = round();
+    if (!currentRound) {
+      return false;
+    }
+    return clock() < currentRound.startedAt;
+  });
+
+  const isAnswerInputLocked = createMemo(() => {
+    return Boolean(roundEnd() || summary() || isRoundStarting());
   });
 
   const displayPrompt = createMemo(() => {
@@ -180,11 +191,6 @@ export default function GamePage() {
         setRoundEnd(null);
         setError(null);
         setAnswer("");
-        setRoundNotice(`라운드 ${message.payload.roundNumber}`);
-        clearTimeout(noticeTimer);
-        noticeTimer = setTimeout(() => {
-          setRoundNotice(null);
-        }, 1100);
         return;
       }
 
@@ -280,7 +286,7 @@ export default function GamePage() {
   const submitAnswer = (event: Event) => {
     event.preventDefault();
     const currentRound = round();
-    if (!currentRound || roundEnd() || summary()) {
+    if (!currentRound || roundEnd() || summary() || isRoundStarting()) {
       return;
     }
 
@@ -329,7 +335,6 @@ export default function GamePage() {
 
     onCleanup(() => {
       clearInterval(timer);
-      clearTimeout(noticeTimer);
       ws?.close();
     });
   });
@@ -367,12 +372,6 @@ export default function GamePage() {
             </button>
           </div>
         </header>
-
-        {roundNotice() && (
-          <div class="animate-pulse rounded-xl bg-orange-100 px-4 py-3 text-center text-2xl text-orange-900">
-            {roundNotice()}
-          </div>
-        )}
 
         {error() && <p class="rounded-lg bg-red-100 px-3 py-2 text-red-700">{error()}</p>}
 
@@ -414,7 +413,7 @@ export default function GamePage() {
             </div>
 
             <p class="rounded-xl bg-amber-50 px-4 py-5 text-center font-mono text-4xl tracking-[0.25em] md:text-5xl">
-              {displayPrompt()}
+              {isRoundStarting() ? `라운드 ${round()?.roundNumber}` : displayPrompt()}
             </p>
 
             <div class="grid gap-2">
@@ -433,14 +432,14 @@ export default function GamePage() {
             <form class="flex flex-col gap-3 md:flex-row" onSubmit={submitAnswer}>
               <input
                 class="w-full rounded-lg border border-slate-300 px-3 py-2 text-lg"
-                disabled={Boolean(roundEnd() || summary())}
+                disabled={isAnswerInputLocked()}
                 onInput={(event) => setAnswer(event.currentTarget.value)}
                 placeholder="정답을 정확히 입력하세요"
                 value={answer()}
               />
               <button
                 class="rounded-lg bg-green-700 px-5 py-2 text-white hover:bg-green-800 disabled:cursor-not-allowed disabled:bg-slate-400"
-                disabled={Boolean(roundEnd() || summary())}
+                disabled={isAnswerInputLocked()}
                 type="submit"
               >
                 제출

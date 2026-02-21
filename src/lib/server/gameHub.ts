@@ -20,6 +20,7 @@ import { createSessionToken, verifySessionToken } from "./sessionToken";
 
 const wsReadyStateOpen = 1;
 const sessionTtlMs = 30 * 60 * 1000;
+const roundIntroMs = 1200;
 
 const roundsOptionSchema = z.discriminatedUnion("type", [
   z.object({
@@ -233,6 +234,10 @@ export class GameHub {
         }
 
         if (parsed.data.clientRoundId && parsed.data.clientRoundId !== session.round.roundId) {
+          return;
+        }
+
+        if (Date.now() < session.round.startedAt) {
           return;
         }
 
@@ -480,7 +485,7 @@ export class GameHub {
         ? extractChoseong(item.keyword)
         : createFakeChoseong(item.keyword, `${roundId}:${item.keyword}`);
 
-    const startedAt = Date.now();
+    const startedAt = Date.now() + roundIntroMs;
     const endsAt = startedAt + session.options.roundTimeSec * 1000;
     const round: InternalRoundState = {
       roundId,
@@ -509,24 +514,24 @@ export class GameHub {
     });
     this.sendSnapshot(session);
 
-    this.schedule(session, session.options.roundTimeSec * 1000 * 0.25, () => {
+    this.schedule(session, roundIntroMs + session.options.roundTimeSec * 1000 * 0.25, () => {
       if (round.sampledHints[0]) {
         this.revealStage(session, round.roundId, "hint1", round.sampledHints[0]);
       }
     });
 
-    this.schedule(session, session.options.roundTimeSec * 1000 * 0.5, () => {
+    this.schedule(session, roundIntroMs + session.options.roundTimeSec * 1000 * 0.5, () => {
       if (round.sampledHints[1]) {
         this.revealStage(session, round.roundId, "hint2", round.sampledHints[1]);
       }
     });
 
-    this.schedule(session, session.options.roundTimeSec * 1000 * 0.75, () => {
+    this.schedule(session, roundIntroMs + session.options.roundTimeSec * 1000 * 0.75, () => {
       const partial = createPartialReveal(round.keyword, round.roundId);
       this.revealStage(session, round.roundId, "partial", partial);
     });
 
-    this.schedule(session, session.options.roundTimeSec * 1000, () => {
+    this.schedule(session, roundIntroMs + session.options.roundTimeSec * 1000, () => {
       this.finishRound(session, "timeout");
     });
   }
