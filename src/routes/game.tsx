@@ -85,6 +85,7 @@ export default function GamePage() {
   );
   const [session, setSession] = createSignal<PublicSessionState | null>(null);
   const [round, setRound] = createSignal<RoundPublicState | null>(null);
+  const [roundPane, setRoundPane] = createSignal<RoundPublicState | null>(null);
   const [roundEnd, setRoundEnd] = createSignal<RoundEndedPayload["payload"] | null>(null);
   const [summary, setSummary] = createSignal<GameEndedPayload["payload"] | null>(null);
   const [answer, setAnswer] = createSignal("");
@@ -145,12 +146,36 @@ export default function GamePage() {
   });
 
   const displayPrompt = createMemo(() => {
-    const currentRound = round();
-    if (!currentRound) {
+    const paneRound = roundPane();
+    if (!paneRound) {
       return "";
     }
 
-    return mergePromptWithPartialReveal(currentRound.prompt, currentRound.revealed.partial);
+    if (isRoundStarting()) {
+      return `라운드 ${paneRound.roundNumber}`;
+    }
+
+    const ended = roundEnd();
+    if (ended) {
+      return ended.correctAnswer;
+    }
+
+    return mergePromptWithPartialReveal(paneRound.prompt, paneRound.revealed.partial);
+  });
+
+  const promptPaneToneClass = createMemo(() => {
+    const ended = roundEnd();
+    if (!ended) {
+      return "border-amber-200 bg-amber-50 text-slate-900";
+    }
+
+    return ended.wasCorrect
+      ? "border-green-400 bg-green-100 text-green-900"
+      : "border-red-400 bg-red-100 text-red-900";
+  });
+
+  const shouldShowTimer = createMemo(() => {
+    return Boolean(round()) && !roundEnd();
   });
 
   const send = (message: WsClientMessage): void => {
@@ -175,6 +200,11 @@ export default function GamePage() {
       case "state.snapshot": {
         setSession(message.payload);
         setRound(message.payload.round ?? null);
+        if (message.payload.round) {
+          setRoundPane(message.payload.round);
+        } else if (message.payload.status === "lobby" || message.payload.status === "game_over") {
+          setRoundPane(null);
+        }
 
         if (message.payload.status === "game_over") {
           setSummary({
@@ -188,6 +218,7 @@ export default function GamePage() {
 
       case "round.started": {
         setRound(message.payload);
+        setRoundPane(message.payload);
         setRoundEnd(null);
         setError(null);
         setAnswer("");
@@ -195,6 +226,20 @@ export default function GamePage() {
       }
 
       case "round.stage": {
+        setRoundPane((previous) => {
+          if (!previous || previous.roundId !== message.payload.roundId) {
+            return previous;
+          }
+
+          return {
+            ...previous,
+            revealed: {
+              ...previous.revealed,
+              [message.payload.stage]: message.payload.data,
+            },
+          };
+        });
+
         setRound((previous) => {
           if (!previous || previous.roundId !== message.payload.roundId) {
             return previous;
@@ -218,6 +263,8 @@ export default function GamePage() {
 
       case "game.ended": {
         setSummary(message.payload);
+        setRound(null);
+        setRoundPane(null);
         return;
       }
 
@@ -304,6 +351,8 @@ export default function GamePage() {
   };
 
   const replaySameOptions = () => {
+    setRound(null);
+    setRoundPane(null);
     setSummary(null);
     setRoundEnd(null);
     setError(null);
@@ -398,33 +447,39 @@ export default function GamePage() {
           </div>
         )}
 
-        {round() && (
+        {roundPane() && !summary() && (
           <section class="space-y-4 rounded-xl border border-slate-300 bg-white p-4">
             <div class="flex flex-wrap items-center justify-between gap-3">
               <h2 class="text-2xl">문제</h2>
-              <p class="min-w-[5.5rem] text-right text-xl text-slate-900">{timeLeftText()}</p>
+              {shouldShowTimer() && (
+                <p class="min-w-[5.5rem] text-right text-xl text-slate-900">{timeLeftText()}</p>
+              )}
             </div>
 
-            <div class="h-3 overflow-hidden rounded-full bg-slate-200">
-              <div
-                class="h-full rounded-full bg-gradient-to-r from-emerald-500 via-lime-500 to-amber-400 transition-[width] duration-200 ease-linear"
-                style={{ width: `${timeProgressPercent()}%` }}
-              />
-            </div>
+            {shouldShowTimer() && (
+              <div class="h-3 overflow-hidden rounded-full bg-slate-200">
+                <div
+                  class="h-full rounded-full bg-gradient-to-r from-emerald-500 via-lime-500 to-amber-400 transition-[width] duration-200 ease-linear"
+                  style={{ width: `${timeProgressPercent()}%` }}
+                />
+              </div>
+            )}
 
-            <p class="rounded-xl bg-amber-50 px-4 py-5 text-center font-mono text-4xl tracking-[0.25em] md:text-5xl">
-              {isRoundStarting() ? `라운드 ${round()?.roundNumber}` : displayPrompt()}
+            <p
+              class={`rounded-xl border px-4 py-5 text-center font-mono text-4xl tracking-[0.25em] md:text-5xl ${promptPaneToneClass()}`}
+            >
+              {displayPrompt()}
             </p>
 
             <div class="grid gap-2">
-              {round()?.revealed.hint1 && (
+              {!roundEnd() && roundPane()?.revealed.hint1 && (
                 <p class="rounded-lg border border-orange-200 bg-orange-50 px-3 py-2">
-                  힌트 1: {round()?.revealed.hint1}
+                  힌트 1: {roundPane()?.revealed.hint1}
                 </p>
               )}
-              {round()?.revealed.hint2 && (
+              {!roundEnd() && roundPane()?.revealed.hint2 && (
                 <p class="rounded-lg border border-orange-200 bg-orange-50 px-3 py-2">
-                  힌트 2: {round()?.revealed.hint2}
+                  힌트 2: {roundPane()?.revealed.hint2}
                 </p>
               )}
             </div>
@@ -445,18 +500,6 @@ export default function GamePage() {
                 제출
               </button>
             </form>
-          </section>
-        )}
-
-        {roundEnd() && (
-          <section class="rounded-xl border border-slate-300 bg-slate-50 p-4">
-            <h2 class="text-2xl">라운드 결과</h2>
-            <p class="mt-2">정답: {roundEnd()?.correctAnswer}</p>
-            <p>의미: {roundEnd()?.meaning}</p>
-            <p>
-              판정: {roundEnd()?.wasCorrect ? "정답" : "시간 초과"} (
-              {roundEnd()?.resolvedBy === "correct" ? "입력" : "종료"})
-            </p>
           </section>
         )}
 
